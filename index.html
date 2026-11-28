@@ -166,8 +166,8 @@ h2::after{content:"";flex:1;height:1px;margin-inline-start:6px;background:linear
 .result .score{font-family:var(--f-latin);font-size:2.6rem;color:var(--gold-hi);direction:ltr}
 
 /* games */
-.gtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
-@media (max-width:760px){.gtabs{grid-template-columns:repeat(2,minmax(0,1fr))}.gtab:last-child{grid-column:1/-1}}
+.gtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:760px){.gtabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gtab{padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-family:var(--f-head);font-weight:700;font-size:.98rem;line-height:1.4}
 .gtab small{display:block;font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.82rem}
 .gtab[aria-selected="true"]{border-color:var(--gold);background:linear-gradient(135deg,rgba(246,220,142,.18),rgba(217,176,76,.08));color:var(--gold-hi)}
@@ -259,14 +259,12 @@ function render(d){
    <button class="dykbtn" aria-expanded="false" aria-controls="f-${h.code}">${IC.bulb}هل تعلم؟</button>
    <p class="fact" id="f-${h.code}" hidden>${esc(h.fact)}</p></article>`).join('')}</div></section>
  <section><h2><i>${IC.users}</i>رئاسة القسم</h2><div class="lead">${['head','rap'].map(pos=>{const p=STAFF.find(x=>x.dept===d.k&&x.pos===pos);return p?person(p,pos==='head'?'رئيس القسم':(p.role.startsWith('مقررة')?'مقررة القسم':'مقرر القسم'),true):`<div class="pc empty"><span class="badge">مقرر القسم</span><b>يُضاف لاحقاً</b></div>`}).join('')}</div><p class="more"><a href="#staff">عرض الكادر التدريسي للكلية</a></p></section>
- <section><h2><i>${IC.sparkles}</i>العب وتعلّم</h2><div class="gtabs" role="tablist">${GAMES.map((g,i)=>`<button class="gtab" role="tab" data-g="${i}">${g[0]}<small>${g[1]}</small></button>`).join('')}</div><div class="quiz" id="game" aria-live="polite"></div></section>
- <section><h2><i>${IC.help}</i>اختبر معلوماتك <small style="font-size:.8rem;color:var(--muted);font-weight:500">(${d.quiz.length} سؤالاً بترتيب جديد في كل مرة)</small></h2><div class="quiz" id="quiz"></div></section>`;
+ <section><h2><i>${IC.sparkles}</i>العب وتعلّم <small style="font-size:.8rem;color:var(--muted);font-weight:500">(اختبار و5 ألعاب)</small></h2><div class="gtabs" role="tablist">${GAMES.map((g,i)=>`<button class="gtab" role="tab" data-g="${i}">${g[0]}<small>${g[1]}</small></button>`).join('')}</div><div class="quiz" id="game" aria-live="polite"></div></section>`;
  $('#main').querySelectorAll('.dykbtn').forEach(b=>b.addEventListener('click',()=>{const f=document.getElementById(b.getAttribute('aria-controls'));const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);f.hidden=!open;}));
  const showPlan=i=>{$('#plan').innerHTML=d.plan[i].map((list,c)=>`<div class="sem"><h4>${c?'الكورس الثاني':'الكورس الأول'}<span>${list.length} مواد</span></h4><ol>${list.map(m=>`<li>${esc(m)}</li>`).join('')}</ol></div>`).join('');
   $('#main').querySelectorAll('.stg').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));};
  $('#main').querySelectorAll('.stg').forEach(b=>b.addEventListener('click',()=>showPlan(+b.dataset.i)));
  showPlan(0);
- quiz(d,0,0);
  $('#main').querySelectorAll('.gtab').forEach(b=>b.addEventListener('click',()=>playGame(d,+b.dataset.g)));
  playGame(d,0);
 }
@@ -275,7 +273,7 @@ let QZ=[];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function quiz(d,i,score){
  if(i===0) QZ=shuffle(d.quiz).map(([t,o,a])=>{const ix=shuffle(o.map((_,k)=>k));return [t,ix.map(k=>o[k]),ix.indexOf(a)];});
- const q=QZ,box=$('#quiz');
+ const q=QZ,box=$('#game');
  if(i>=q.length){
     box.innerHTML=`<div class="result"><div class="score">${score} / ${q.length}</div><p class="msg">${score===q.length?'ممتاز! علامة كاملة.':score/q.length>=.7?'أحسنت! معرفتك بقسمك جيدة جداً.':score/q.length>=.4?'محاولة جيدة! راجع معلومات القسم وجرّب مرة أخرى.':'لا بأس، اقرأ عن القسم وقاعاته وأعد المحاولة.'}</p><button class="next" id="again">أعد الاختبار</button></div>`;
   $('#again').onclick=()=>quiz(d,0,0);return;
@@ -296,11 +294,11 @@ function quiz(d,i,score){
 }
 
 // ---------- mini games ----------
-const GAMES=[["طابِق المصطلح","صِل كل مصطلح بمعناه"],["سباق 60 ثانية","صح أم خطأ؟ بسرعة"],["من صاحب القاعة؟","خمّن العالِم من التلميحات"],["هذا الكتاب لأي عالِم؟","انسب الكتاب إلى مؤلفه"],["أدِر بنفسك","5 قرارات ونتيجة"]];
+const GAMES=[["اختبر معلوماتك","أسئلة عن القسم"],["طابِق المصطلح","صِل كل مصطلح بمعناه"],["سباق 60 ثانية","صح أم خطأ؟ بسرعة"],["من صاحب القاعة؟","خمّن العالِم من التلميحات"],["هذا الكتاب لأي عالِم؟","انسب الكتاب إلى مؤلفه"],["أدِر بنفسك","5 قرارات ونتيجة"]];
 let GT=null;const stopT=()=>{if(GT){clearInterval(GT);GT=null;}};
 const store={get(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const endBox=(big,msg,again)=>{$('#game').innerHTML=`<div class="result"><div class="score">${big}</div><p class="msg">${msg}</p><button class="next" id="gagain">العب مجدداً</button></div>`;$('#gagain').onclick=again;};
-function playGame(d,g){stopT();$('#main').querySelectorAll('.gtab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.g===g));[gMatch,gTF,gWho,gBook,gSim][g](d);}
+function playGame(d,g){stopT();$('#main').querySelectorAll('.gtab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.g===g));[d=>quiz(d,0,0),gMatch,gTF,gWho,gBook,gSim][g](d);}
 function gMatch(d){
  const pairs=shuffle(d.game.match).slice(0,6),box=$('#game');let sel=null,miss=0,done=0,t0=Date.now();
  box.innerHTML=`<div class="qhead"><span>اختر مصطلحاً ثم معناه</span><span id="mstat">الأخطاء: 0</span></div><div class="bar"><i id="mbar" style="width:0"></i></div>
