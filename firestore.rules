@@ -1,0 +1,78 @@
+rules_version = '2';
+// قواعد حماية مجتمعات كلية الإدارة والاقتصاد
+// - الانضمام برمز دعوة صحيح، ثم موافقة مشرف
+// - مجتمع الأساتذة للأساتذة فقط، ومجتمع الطلاب للطلاب فقط
+// - المشرفون يُضافون يدوياً من لوحة Firebase في مجموعة admins
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function approved() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().status == 'approved';
+    }
+    function roomOf(role) { return role == 'teacher' ? 'teachers' : 'students'; }
+    function memberOf(room) { return approved() && roomOf(me().role) == room; }
+    function inviteOk(d) {
+      let inv = /databases/$(database)/documents/invites/$(d.code);
+      return exists(inv) && get(inv).data.role == d.role
+        && (get(inv).data.dept == 'all' || get(inv).data.dept == d.dept);
+    }
+    function cleanText(t) { return t is string && t.size() > 0 && t.size() <= 1000; }
+
+    // المشرفون: يقرأ كل مشرف سجله فقط، ولا كتابة من التطبيق
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // رموز الدعوة: لا يقرؤها إلا المشرف، والتحقق منها يتم داخل القواعد
+    match /invites/{code} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['role', 'dept', 'note', 'at'])
+        && request.resource.data.role in ['teacher', 'student'];
+      allow update: if false;
+    }
+
+    // الأعضاء
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // طلب الانضمام: برمز دعوة موجود ومطابق للدور، وبحالة «قيد المراجعة»
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'role', 'dept', 'code', 'status', 'at'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 60
+        && request.resource.data.dept in ['ba', 'acc', 'sfb', 'og', 'all']
+        && request.resource.data.at == request.time
+        && request.resource.data.code is string
+        && inviteOk(request.resource.data);
+      // المشرف وحده يغيّر الحالة (موافقة / رفض / إيقاف)
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'approved', 'rejected', 'blocked'];
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // الغرف: teachers و students
+    match /rooms/{room}/messages/{msg} {
+      allow read: if room in ['teachers', 'students'] && (memberOf(room) || isAdmin());
+      allow create: if room in ['teachers', 'students']
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'dept', 'text', 'at', 'admin'])
+        && request.resource.data.uid == request.auth.uid
+        && cleanText(request.resource.data.text)
+        && request.resource.data.at == request.time
+        && (
+          (memberOf(room) && request.resource.data.name == me().name
+             && request.resource.data.dept == me().dept && request.resource.data.admin == false)
+          || (isAdmin() && request.resource.data.admin == true
+             && request.resource.data.name == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.name)
+        );
+      allow update: if false;
+      allow delete: if isAdmin() || (memberOf(room) && resource.data.uid == request.auth.uid);
+    }
+  }
+}
