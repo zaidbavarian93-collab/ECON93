@@ -203,6 +203,8 @@ footer img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .appbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px}
 .appbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:#1C1F55;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;white-space:nowrap}
 .appbtn.ghost{background:rgba(217,176,76,.08);color:var(--gold-hi)}
+.jc{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:linear-gradient(160deg,var(--surface-2),var(--surface));border:1px solid var(--gold);border-radius:18px;padding:16px 18px}
+.jc p{margin:0;flex:1 1 320px}
 .ios-tip{max-width:520px;margin:6px auto 0;text-align:center;color:var(--muted);font-size:.95rem}
 @media (max-width:720px){
  .why,.jobs{grid-template-columns:1fr}
@@ -271,6 +273,7 @@ function render(d){
    <button class="dykbtn" aria-expanded="false" aria-controls="f-${h.code}">${IC.bulb}هل تعلم؟</button>
    <p class="fact" id="f-${h.code}" hidden>${esc(h.fact)}</p></article>`).join('')}</div></section>
  <section><h2><i>${IC.users}</i>رئاسة القسم</h2><div class="lead">${['head','rap'].map(pos=>{const p=STAFF.find(x=>x.dept===d.k&&x.pos===pos);return p?person(p,pos==='head'?'رئيس القسم':(p.role.startsWith('مقررة')?'مقررة القسم':'مقرر القسم'),true):`<div class="pc empty"><span class="badge">مقرر القسم</span><b>يُضاف لاحقاً</b></div>`}).join('')}</div><p class="more"><a href="#staff">عرض الكادر التدريسي للكلية</a></p></section>
+ <section class="joincom"><h2><i>${IC.users}</i>مجتمع طلبة القسم</h2><div class="jc"><p>مساحة خاصة لطلبة ${esc(d.ar)} للنقاش والإعلانات مع إدارة الكلية. اطلب الانضمام برمز الدعوة الذي يعطيك إياه القسم، ويراجع المشرف طلبك.</p><a class="appbtn" href="community.html?dept=${d.k}">انضم إلى مجتمع الطلبة</a></div></section>
  <section><h2><i>${IC.sparkles}</i>العب وتعلّم <small style="font-size:.8rem;color:var(--muted);font-weight:500">(اختبار و5 ألعاب)</small></h2><div class="gtabs" role="tablist">${GAMES.map((g,i)=>`<button class="gtab" role="tab" data-g="${i}">${g[0]}<small>${g[1]}</small></button>`).join('')}</div><div class="quiz" id="game" aria-live="polite"></div></section>`;
  $('#main').querySelectorAll('.dykbtn').forEach(b=>b.addEventListener('click',()=>{const f=document.getElementById(b.getAttribute('aria-controls'));const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);f.hidden=!open;}));
  const showPlan=i=>{$('#plan').innerHTML=d.plan[i].map((list,c)=>`<div class="sem"><h4>${c?'الكورس الثاني':'الكورس الأول'}<span>${list.length} مواد</span></h4><ol>${list.map(m=>`<li>${esc(m)}</li>`).join('')}</ol></div>`).join('');
