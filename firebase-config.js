@@ -1,1 +1,1 @@
-window.FIREBASE_CONFIG=null; // يُستبدل بإعدادات مشروع Firebase
+window.FIREBASE_CONFIG={apiKey:"AIzaSyB1rHl3DUXXnsdNvzx6xw3ylKMxQs7YSdw",authDomain:"econ-app-37cc4.firebaseapp.com",projectId:"econ-app-37cc4",storageBucket:"econ-app-37cc4.firebasestorage.app",messagingSenderId:"33290443534",appId:"1:33290443534:web:f3a6f797f9feb0f6b9955f"};
